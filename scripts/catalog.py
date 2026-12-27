@@ -151,7 +151,7 @@ def stage(args, work):
     official = pubkey(args.keys / "official/publisher.pub")
     store = pubkey(args.keys / "store/publisher.pub")
     require(official != store, "必须使用独立的商店签名密钥")
-    base = f"https://github.com/{REPO}/releases/download/{args.tag}"
+    base = f"https://dl.evui.cn/store/releases/{args.tag}"
     assets = []
     for name, item in items.items():
         file = f"{name}-{item['version']}.evpkg"
