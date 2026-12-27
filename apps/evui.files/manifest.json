@@ -1,0 +1,15 @@
+{
+  "app_id": "evui.files",
+  "version": "1.0.1",
+  "name": "文件和终端",
+  "summary": "看、改、复制车上和 U 盘里的文件，也能直接执行命令",
+  "category": "工具",
+  "permissions": {
+    "required": [
+      "root"
+    ],
+    "optional": [
+      "notify"
+    ]
+  }
+}

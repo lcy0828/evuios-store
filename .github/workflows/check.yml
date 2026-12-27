@@ -1,0 +1,24 @@
+name: 商店目录检查
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 检查上架清单与下架记录
+        run: python3 scripts/catalog.py check
+      - name: 检查权限、发布者和系统更新隔离
+        run: python3 -m unittest discover -s scripts
+      - name: 禁止提交应用包、密钥或本地配置
+        run: |
+          if git ls-files | grep -Ei '(^|/)(\.env[^/]*|id_rsa[^/]*|id_ed25519[^/]*|[^/]+\.(pub|key|secret|env|evpkg|pem|p12|pfx))$|^(inbox|dist|build)/'; then
+            exit 1
+          fi

@@ -1,0 +1,17 @@
+/dist/
+/build/
+/inbox/
+*.evpkg
+*.evpkg.sig.json
+*.secret
+*.key
+*.pub
+*.pem
+*.p12
+*.pfx
+*.env
+.env*
+id_ed25519*
+id_rsa*
+.DS_Store
+__pycache__/

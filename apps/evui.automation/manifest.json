@@ -1,0 +1,25 @@
+{
+  "app_id": "evui.automation",
+  "version": "1.1.0",
+  "name": "自动化",
+  "summary": "到了某个时候，自动提醒你或替你完成一连串操作",
+  "category": "工具",
+  "permissions": {
+    "required": [
+      "notify",
+      "vehicle.state"
+    ],
+    "optional": [
+      "actions",
+      "body.charge_port",
+      "body.locks",
+      "body.trunk",
+      "body.windows",
+      "keep_awake",
+      "network",
+      "network.local",
+      "places",
+      "signals"
+    ]
+  }
+}

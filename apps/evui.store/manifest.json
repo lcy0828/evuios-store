@@ -1,0 +1,15 @@
+{
+  "app_id": "evui.store",
+  "version": "1.0.2",
+  "name": "商店",
+  "summary": "找应用、装应用、更新应用",
+  "category": "工具",
+  "permissions": {
+    "required": [
+      "install"
+    ],
+    "optional": [
+      "apps"
+    ]
+  }
+}

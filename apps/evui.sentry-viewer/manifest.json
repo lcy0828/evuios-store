@@ -1,0 +1,20 @@
+{
+  "app_id": "evui.sentry-viewer",
+  "version": "4.2.0",
+  "name": "哨兵记录仪",
+  "summary": "实时画面、哨兵回放、事故片段导出与手机推送",
+  "category": "工具",
+  "permissions": {
+    "required": [
+      "dashcam"
+    ],
+    "optional": [
+      "body.sentry",
+      "camera.live",
+      "location",
+      "network",
+      "network.local",
+      "vehicle.state"
+    ]
+  }
+}
