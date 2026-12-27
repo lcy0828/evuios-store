@@ -1,0 +1,13 @@
+{
+  "app_id": "evui.connect",
+  "version": "0.9.3",
+  "name": "EVUI 投屏",
+  "summary": "车机开热点，原生支持 EVUI、无线 CarPlay 与 CarLife / CarWith 投屏",
+  "category": "投屏",
+  "permissions": {
+    "required": [
+      "root"
+    ],
+    "optional": []
+  }
+}

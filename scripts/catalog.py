@@ -17,6 +17,8 @@ APP = re.compile(rf"{LABEL}\.{LABEL}")
 VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
 DIGEST = re.compile("[0-9a-f]{64}")
 FIELDS = ("app_id", "version", "name", "summary", "category", "permissions")
+COMMUNITY_FORBIDDEN_CAPS = frozenset({"root"})
+ELF_MAGIC = b"\x7fELF"
 
 
 def require(condition, why):
@@ -39,11 +41,20 @@ def listing(manifest):
     return result
 
 
-def sync_official(platform):
-    for path in sorted((platform / "packages").glob("evui.*/evpkg.json")):
+def sync_official(platform, extra_manifests=()):
+    sources = list(sorted((platform / "packages").glob("evui.*/evpkg.json")))
+    for extra in extra_manifests:
+        p = Path(extra)
+        if p.is_dir():
+            p = p / "evpkg.json"
+        require(p.is_file() and not p.is_symlink(), f"缺少官方应用清单 {p}")
+        sources.append(p)
+    for path in sources:
         item = listing(read(path))
-        name = path.parent.name
-        require(APP.fullmatch(name) and item["app_id"] == name, "官方应用标识和目录不一致")
+        name = item["app_id"]
+        require(APP.fullmatch(name) and name.startswith("evui."), f"官方应用标识有误：{name}")
+        if path.parent.parent.name == "packages":
+            require(path.parent.name == name, "官方应用标识和目录不一致")
         folder = ROOT / "apps" / name
         out = folder / "manifest.json"
         require(not folder.is_symlink() and not out.is_symlink(), f"{name} 不允许链接")
@@ -70,6 +81,9 @@ def validate(item, name):
                 f"{name} 权限名有误")
         caps.extend(values)
     require(len(set(caps)) == len(caps), f"{name} 权限重复")
+    if not name.startswith("evui."):
+        forbidden = sorted(set(caps) & COMMUNITY_FORBIDDEN_CAPS)
+        require(not forbidden, f"{name} 社区应用不允许申请高危权限：{', '.join(forbidden)}（请自建第三方软件源或提交开源代码由官方审核构建）")
 
 
 def catalog(root=ROOT):
@@ -123,6 +137,7 @@ def verify(index, items, base, official):
 def inspect_bundle(package, item):
     # Read the validated archive in place. Never extract or run submitted files.
     found = False
+    is_official = item["app_id"].startswith("evui.")
     with tarfile.open(package, "r|gz") as archive:
         for entry in archive:
             if not entry.isfile():
@@ -133,12 +148,23 @@ def inspect_bundle(package, item):
             data = archive.extractfile(entry)
             if entry.name == "evpkg.json":
                 require(entry.size <= 2**20, "清单过大")
-                require(listing(json.load(data)) == {k: item[k] for k in FIELDS},
+                raw_manifest = json.load(data)
+                require(listing(raw_manifest) == {k: item[k] for k in FIELDS},
                         f"{package.name} 与审核清单不一致")
+                if not is_official:
+                    require("module" not in raw_manifest,
+                            f"{package.name} 社区应用不允许携带系统覆写模块（module）或自定义车辆对照表")
+                    require("native" not in raw_manifest,
+                            f"{package.name} 社区应用不允许提交预编译原生程序（native），仅接受纯网页或 WASM 沙箱应用")
                 found = True
                 continue
             tail = b""
+            first = True
             while block := data.read(2**20):
+                if first and not is_official:
+                    require(not block.startswith(ELF_MAGIC),
+                            f"{package.name} 社区应用不允许包含预编译 ELF 二进制文件（{entry.name}）")
+                first = False
                 chunk = tail + block
                 require(not re.search(rb"/Users/|/home/[a-z]|-----BEGIN [ A-Z0-9]*PRIVATE KEY-----", chunk),
                         f"{package.name} 含本机路径或私钥标记")
@@ -214,6 +240,8 @@ def main():
     commands.add_parser("check").set_defaults(action="check")
     sync = commands.add_parser("sync")
     sync.add_argument("platform", type=Path)
+    sync.add_argument("--extra", action="append", default=[], type=Path,
+                      help="额外同步的官方应用 evpkg.json 或所在目录（如 ../evui-connect/tesla-native/evpkg）")
     sync.set_defaults(action="sync")
     build = commands.add_parser("build")
     build.set_defaults(action="build")
@@ -224,7 +252,7 @@ def main():
     build.add_argument("--publish", action="store_true", help="发布到 GitHub Releases，默认只在本机生成")
     args = parser.parse_args()
     if args.action == "sync":
-        sync_official(args.platform)
+        sync_official(args.platform, args.extra)
     if args.action == "build":
         publish(args)
     else:

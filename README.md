@@ -1,6 +1,8 @@
 # EvuiOS 应用商店
 
-这里维护 [EvuiOS](https://github.com/lcy0828/evuios) 的应用上架清单、审核和下架记录。商店客户端和自带应用的源码在[主仓库](https://github.com/lcy0828/evuios/tree/main/packages)。更新一个应用时，可以独立发布商店目录，车主无需重装系统。
+这里维护 [EvuiOS](https://github.com/lcy0828/evuios) 的应用上架清单、审核和下架记录。商店客户端与系统自带应用的源码在 [EvuiOS 主仓库](https://github.com/lcy0828/evuios/tree/main/packages)，车机投屏客户端源码在 [evui-connect 仓库](https://github.com/lcy0828/evui-connect)。更新一个应用时，可以独立发布商店目录，车主无需重装系统。
+
+> **安全边界**：官方商店仅接受经过沙箱约束的社区应用（纯网页、WASM 插件、自动化规则与主题），`scripts/catalog.py` 会自动拦截申请 `root`、携带系统覆写模块（`module`）或预编译原生 ELF 二进制（`native`）的第三方包；高权限应用须由官方开源仓库从源码构建签名，或由作者自建第三方软件源分发。详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 [提交应用](CONTRIBUTING.md) · [下载 EvuiOS](https://dl.evui.cn/) · [报告问题](https://github.com/lcy0828/evuios-store/issues)
 
@@ -18,6 +20,7 @@ https://dl.evui.cn/store/repo.json
 
 | 应用 | 用途 | 入口 |
 | --- | --- | --- |
+| [EVUI 投屏](apps/evui.connect/manifest.json) | 车机原生 EVUI / 无线 CarPlay / CarLife 投屏（源码见 [evui-connect](https://github.com/lcy0828/evui-connect)） | 首页 |
 | [哨兵记录仪](apps/evui.sentry-viewer/manifest.json) | 实时画面、事件回放、导出与推送 | 首页 |
 | [远程](apps/evui.remote/manifest.json) | 远程访问、屏幕视频与 SSH | 设置 |
 | [车机热点](apps/evui.hotspot/manifest.json) | 5 GHz 车机热点与车机蜂窝流量共享，可供投屏复用 | 设置 |
@@ -26,7 +29,7 @@ https://dl.evui.cn/store/repo.json
 | [文件和终端](apps/evui.files/manifest.json) | 管理文件、执行命令，需要最高权限 | 商店选装 |
 | [商店](apps/evui.store/manifest.json) | 安装应用、管理软件源、检查更新 | 首页 |
 
-表格列出已收录的应用。车上能下载的版本由最新签名索引决定。EVUI 投屏随系统安装包提供。
+表格列出已收录的应用。车上能下载的版本由最新签名索引决定。EVUI 投屏既随系统安装包内置，也可通过商店独立更新。
 
 ## 维护者发布
 
@@ -53,7 +56,10 @@ cd ../evuios-store
 ```bash
 INBOX="$(mktemp -d)"
 (cd ../EvuiOS && ./scripts/pack_apps.sh "$INBOX")
-python3 scripts/catalog.py sync ../EvuiOS
+# 如需同步发布 EVUI 投屏，先构建 evui-connect 并用官方私钥打包至 $INBOX：
+# (cd ../evui-connect && ./tesla-native/scripts/build_evpkg.sh)
+# ../EvuiOS/target/release/evpkg pack ../evui-connect/tesla-native/dist/evui.connect --out "$INBOX" --key "${EVUIOS_SIGNING_KEY_DIR:-$HOME/.config/evuios/keys}/official/publisher.secret"
+python3 scripts/catalog.py sync ../EvuiOS --extra ../evui-connect/tesla-native/evpkg
 git diff -- apps/
 ```
 

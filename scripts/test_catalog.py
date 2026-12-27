@@ -1,10 +1,24 @@
 import copy
+import io
 import json
 from pathlib import Path
+import tarfile
 import tempfile
 import unittest
 
 import catalog
+
+
+def make_evpkg(path, manifest, extra_files=None):
+    with tarfile.open(path, "w:gz") as archive:
+        raw = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
+        info = tarfile.TarInfo("evpkg.json")
+        info.size = len(raw)
+        archive.addfile(info, io.BytesIO(raw))
+        for rel, content in (extra_files or {}).items():
+            finfo = tarfile.TarInfo(rel)
+            finfo.size = len(content)
+            archive.addfile(finfo, io.BytesIO(content))
 
 
 class StoreTests(unittest.TestCase):
@@ -72,3 +86,59 @@ class StoreTests(unittest.TestCase):
                 catalog.catalog(self.root)
         file.write_text(json.dumps([dict(app_id="evui.demo", versions=["0.9.0"], reason="暂停分发")]))
         catalog.catalog(self.root)
+
+    def test_community_cannot_request_root_permission(self):
+        app = "community.roottool"
+        base = {**self.item, "app_id": app, "sha256": "a" * 64,
+                "release": "https://github.com/example/roottool/releases/tag/v1.0.0"}
+        for perms in ({"required": ["root"], "optional": []}, {"required": [], "optional": ["root"]}):
+            with self.assertRaises(ValueError):
+                catalog.validate({**base, "permissions": perms}, app)
+        # Official evui.* apps built from official repos may still declare root.
+        official = {**self.item, "app_id": "evui.roottool", "permissions": {"required": ["root"], "optional": []}}
+        catalog.validate(official, "evui.roottool")
+
+    def test_community_bundle_rejects_native_module_and_elf(self):
+        app = "community.sandboxed"
+        item = {**self.item, "app_id": app, "sha256": "a" * 64,
+                "release": "https://github.com/example/sandboxed/releases/tag/v1.0.0"}
+        base_manifest = {
+            **item,
+            "permissions": {"required": [{"cap": "apps"}], "optional": []},
+        }
+        # Pure web + WASM sandboxed community bundle passes.
+        ok_pkg = self.root / f"{app}-1.0.0.evpkg"
+        make_evpkg(ok_pkg, base_manifest, {
+            "http/index.html": b"<html>ok</html>",
+            "plugin.wasm": b"\x00asm\x01\x00\x00\x00",
+        })
+        catalog.inspect_bundle(ok_pkg, item)
+
+        # Community bundle with native section is blocked.
+        native_pkg = self.root / f"{app}-native.evpkg"
+        make_evpkg(native_pkg, {**base_manifest, "native": {"service": "bin/run"}}, {"bin/run": b"#!/bin/sh\n"})
+        with self.assertRaises(ValueError):
+            catalog.inspect_bundle(native_pkg, item)
+
+        # Community bundle with module overlay / car_table is blocked.
+        mod_pkg = self.root / f"{app}-module.evpkg"
+        make_evpkg(mod_pkg, {**base_manifest, "module": {"files": "overlay"}}, {"overlay/a": b"x"})
+        with self.assertRaises(ValueError):
+            catalog.inspect_bundle(mod_pkg, item)
+
+        # Community bundle smuggling an ELF binary is blocked even without native manifest key.
+        elf_pkg = self.root / f"{app}-elf.evpkg"
+        make_evpkg(elf_pkg, base_manifest, {"assets/hidden": b"\x7fELF\x02\x01\x01\x00"})
+        with self.assertRaises(ValueError):
+            catalog.inspect_bundle(elf_pkg, item)
+
+        # Official evui.* bundle with root + native + ELF is still allowed.
+        off_item = {**self.item, "app_id": "evui.nativeapp", "permissions": {"required": ["root"], "optional": []}}
+        off_manifest = {
+            **off_item,
+            "permissions": {"required": [{"cap": "root"}], "optional": []},
+            "native": {"service": "bin/run", "root": True},
+        }
+        off_pkg = self.root / "evui.nativeapp-1.0.0.evpkg"
+        make_evpkg(off_pkg, off_manifest, {"bin/run": b"\x7fELF\x02\x01\x01\x00"})
+        catalog.inspect_bundle(off_pkg, off_item)
