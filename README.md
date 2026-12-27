@@ -84,13 +84,13 @@ python3 scripts/publish.py store store-20261228.1 dist/store-20261228.1 --deploy
 在主仓库的干净发布提交上运行 `./scripts/release.sh`。回到商店仓库，传入与系统版本相符的标签。发布时会用安装包大小和版本生成下载页。
 
 ```bash
-python3 scripts/publish.py system v0.2.1 ../EvuiOS/dist/release
-python3 scripts/publish.py system v0.2.1 ../EvuiOS/dist/release --deploy
+python3 scripts/publish.py system v0.2.2 ../EvuiOS/dist/release
+python3 scripts/publish.py system v0.2.2 ../EvuiOS/dist/release --deploy
 ```
 
 ### 站点约定
 
-- 下载站只读，HTTPS 根目录对应专用目录下的 `public`。首页取自 `system/current/index.html`。两个频道的 `repo.json` 和 `repo.json.sig.json` 分别指向各自的 `current` 目录。系统频道还提供 `evuios.sh`、`evuios-linux-amd64.tar.gz`、`SHA256SUMS` 和 `SHA256SUMS.sig` 的最新版。以上入口每次请求均需重新验证缓存。
+- 下载站只读，HTTPS 根目录对应专用目录下的 `public`。首页取自 `system/current/index.html`，`/install.sh` 指向 `system/current/install.sh`，里面固定了本版车机脚本的 SHA-256。两个频道的 `repo.json` 和 `repo.json.sig.json` 分别指向各自的 `current` 目录。系统频道还提供 `evuios.sh`、`evuios-linux-amd64.tar.gz`、`SHA256SUMS` 和 `SHA256SUMS.sig` 的最新版。以上入口每次请求均需重新验证缓存。
 - 固定版本在 `/<频道>/releases/<标签>/` 下，可长期缓存。下载页脚本 `download.js` 跟随系统版本。禁用目录列表，仅允许访问发布文件。临时上传目录在站点根目录外。
 - 发布工具只上传指定文件，传输后检查 SHA-256，拒绝同名版本和不递增的索引序列号，再原子切换对应频道的 `current` 软链接。保留旧版本。发布后请核对线上索引和下载文件。要撤回版本，请使用更高序列号重新签发目录。
 - 应用签名包含在商店索引内。系统 OTA 和车辆对照表使用独立的[系统索引](https://dl.evui.cn/system/repo.json)。商店签名不授予系统更新权限。

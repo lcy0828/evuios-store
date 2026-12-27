@@ -47,7 +47,8 @@ def check_system(files, index, tag, base, keys):
     key = regular(keys / "release/id_ed25519.pub").split()
     require(key[0] == b"ssh-ed25519", "安装签名公钥无效")
     public = b" ".join(key[:2])
-    require(b'RELEASE_KEY="' + public + b'"' in files["evuios.sh"], "安装脚本没有对应的签名公钥")
+    require(re.search(rb'^CHECK_SHA256="[a-f0-9]{64}"$', files["evuios.sh"], re.M),
+            "需要带有兼容性检查程序的车机 Shell")
     with tempfile.TemporaryDirectory() as tmp:
         signers, sig = Path(tmp) / "signers", Path(tmp) / "sig"
         signers.write_bytes(b"evuios-release " + public + b"\n")
@@ -74,6 +75,8 @@ def collect(channel, tag, folder, keys):
         for name in (ARCHIVE, "evuios.sh", "SHA256SUMS", "SHA256SUMS.sig"):
             files[name] = regular(folder / name)
         check_system(files, index, tag, base, keys)
+        bootstrap = regular(ROOT / "site/install.sh").decode()
+        files["install.sh"] = bootstrap.replace("@VERSION@", tag).replace("@DIGEST@", digest(files["evuios.sh"])).encode()
         page = regular(ROOT / "site/index.html").decode()
         files["index.html"] = page.replace("@VERSION@", tag).replace(
             "@SIZE@", f"{len(files[ARCHIVE]) / 2**20:.1f} MiB").encode()
