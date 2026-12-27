@@ -20,6 +20,7 @@ https://github.com/lcy0828/evuios-store/releases/latest/download/repo.json
 | --- | --- | --- |
 | [哨兵记录仪](apps/evui.sentry-viewer/manifest.json) | 实时画面、事件回放、导出与推送 | 首页 |
 | [远程](apps/evui.remote/manifest.json) | 远程访问、屏幕视频与 SSH | 设置 |
+| [车机热点](apps/evui.hotspot/manifest.json) | 5 GHz 车机热点与车机蜂窝流量共享，可供投屏复用 | 设置 |
 | [自动化](apps/evui.automation/manifest.json) | 按时间与车辆状态执行规则 | 设置 |
 | [行程记录](apps/evui.trips/manifest.json) | 行驶和停车耗电统计 | 设置 |
 | [文件和终端](apps/evui.files/manifest.json) | 管理文件、执行命令，需要最高权限 | 商店选装 |

@@ -1,0 +1,13 @@
+{
+  "app_id": "evui.hotspot",
+  "version": "1.0.0",
+  "name": "车机热点",
+  "summary": "开启 5 GHz 车机热点，支持共享车机蜂窝流量，并自动供投屏与 CarPlay 复用",
+  "category": "工具",
+  "permissions": {
+    "required": [
+      "root"
+    ],
+    "optional": []
+  }
+}
