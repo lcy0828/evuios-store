@@ -87,52 +87,75 @@ class StoreTests(unittest.TestCase):
         file.write_text(json.dumps([dict(app_id="evui.demo", versions=["0.9.0"], reason="暂停分发")]))
         catalog.catalog(self.root)
 
-    def test_community_cannot_request_root_permission(self):
+    def test_community_root_requires_open_source_anchor(self):
         app = "community.roottool"
         base = {**self.item, "app_id": app, "sha256": "a" * 64,
                 "release": "https://github.com/example/roottool/releases/tag/v1.0.0"}
+        # Without source + commit, root community apps are rejected.
         for perms in ({"required": ["root"], "optional": []}, {"required": [], "optional": ["root"]}):
             with self.assertRaises(ValueError):
                 catalog.validate({**base, "permissions": perms}, app)
-        # Official evui.* apps built from official repos may still declare root.
+        # With public source + 40-char commit SHA, community root apps ARE welcome!
+        audited = {
+            **base,
+            "permissions": {"required": ["root"], "optional": []},
+            "source": "https://github.com/example/roottool",
+            "commit": "0123456789abcdef0123456789abcdef01234567",
+        }
+        catalog.validate(audited, app)
+        # Malformed source/commit is rejected.
+        with self.assertRaises(ValueError):
+            catalog.validate({**audited, "commit": "main"}, app)
+        with self.assertRaises(ValueError):
+            catalog.validate({k: v for k, v in audited.items() if k != "commit"}, app)
+        # Official evui.* apps built from official repos may declare root directly.
         official = {**self.item, "app_id": "evui.roottool", "permissions": {"required": ["root"], "optional": []}}
         catalog.validate(official, "evui.roottool")
 
-    def test_community_bundle_rejects_native_module_and_elf(self):
-        app = "community.sandboxed"
-        item = {**self.item, "app_id": app, "sha256": "a" * 64,
-                "release": "https://github.com/example/sandboxed/releases/tag/v1.0.0"}
+    def test_community_bundle_allows_open_source_native_module_and_elf(self):
+        app = "community.openpower"
+        base_item = {**self.item, "app_id": app, "sha256": "a" * 64,
+                     "release": "https://github.com/example/openpower/releases/tag/v1.0.0"}
+        audited_item = {
+            **base_item,
+            "source": "https://github.com/example/openpower",
+            "commit": "abcdef0123456789abcdef0123456789abcdef01",
+        }
         base_manifest = {
-            **item,
+            **base_item,
             "permissions": {"required": [{"cap": "apps"}], "optional": []},
         }
-        # Pure web + WASM sandboxed community bundle passes.
+        # Pure web + WASM sandboxed community bundle passes even without source/commit.
         ok_pkg = self.root / f"{app}-1.0.0.evpkg"
         make_evpkg(ok_pkg, base_manifest, {
             "http/index.html": b"<html>ok</html>",
             "plugin.wasm": b"\x00asm\x01\x00\x00\x00",
         })
-        catalog.inspect_bundle(ok_pkg, item)
+        catalog.inspect_bundle(ok_pkg, base_item)
 
-        # Community bundle with native section is blocked.
+        # Closed-source (no source/commit) native / module / ELF community bundles require source anchor.
         native_pkg = self.root / f"{app}-native.evpkg"
-        make_evpkg(native_pkg, {**base_manifest, "native": {"service": "bin/run"}}, {"bin/run": b"#!/bin/sh\n"})
+        make_evpkg(native_pkg, {**base_manifest, "native": {"service": "bin/run"}}, {"bin/run": b"\x7fELF\x02\x01\x01\x00"})
         with self.assertRaises(ValueError):
-            catalog.inspect_bundle(native_pkg, item)
+            catalog.inspect_bundle(native_pkg, base_item)
+        # With source + commit declared, community native + ELF bundle IS allowed!
+        catalog.inspect_bundle(native_pkg, audited_item)
 
-        # Community bundle with module overlay / car_table is blocked.
         mod_pkg = self.root / f"{app}-module.evpkg"
         make_evpkg(mod_pkg, {**base_manifest, "module": {"files": "overlay"}}, {"overlay/a": b"x"})
         with self.assertRaises(ValueError):
-            catalog.inspect_bundle(mod_pkg, item)
+            catalog.inspect_bundle(mod_pkg, base_item)
+        # With source + commit declared, community module overlay IS allowed!
+        catalog.inspect_bundle(mod_pkg, audited_item)
 
-        # Community bundle smuggling an ELF binary is blocked even without native manifest key.
+        # Smuggled ELF without source/commit is rejected, but passes when source + commit is provided.
         elf_pkg = self.root / f"{app}-elf.evpkg"
-        make_evpkg(elf_pkg, base_manifest, {"assets/hidden": b"\x7fELF\x02\x01\x01\x00"})
+        make_evpkg(elf_pkg, base_manifest, {"assets/helper": b"\x7fELF\x02\x01\x01\x00"})
         with self.assertRaises(ValueError):
-            catalog.inspect_bundle(elf_pkg, item)
+            catalog.inspect_bundle(elf_pkg, base_item)
+        catalog.inspect_bundle(elf_pkg, audited_item)
 
-        # Official evui.* bundle with root + native + ELF is still allowed.
+        # Official evui.* bundle with root + native + ELF passes directly.
         off_item = {**self.item, "app_id": "evui.nativeapp", "permissions": {"required": ["root"], "optional": []}}
         off_manifest = {
             **off_item,

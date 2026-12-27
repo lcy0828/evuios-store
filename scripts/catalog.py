@@ -16,8 +16,10 @@ LABEL = r"[a-z][a-z0-9-]{0,30}[a-z0-9]"
 APP = re.compile(rf"{LABEL}\.{LABEL}")
 VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
 DIGEST = re.compile("[0-9a-f]{64}")
+COMMIT_SHA = re.compile("[0-9a-f]{40}")
+SOURCE_REPO = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+")
 FIELDS = ("app_id", "version", "name", "summary", "category", "permissions")
-COMMUNITY_FORBIDDEN_CAPS = frozenset({"root"})
+AUDIT_REQUIRED_CAPS = frozenset({"root"})
 ELF_MAGIC = b"\x7fELF"
 
 
@@ -65,12 +67,22 @@ def sync_official(platform, extra_manifests=()):
 def validate(item, name):
     require(APP.fullmatch(name) and "--" not in name and item["app_id"] == name, f"{name} 应用标识有误")
     fields = set(FIELDS)
+    optional_fields = set()
     if not name.startswith("evui."):
         fields.update(("release", "sha256"))
+        optional_fields.update(("source", "commit"))
         require(re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/releases/tag/[\w.-]+", item["release"]),
                 f"{name} 请指定 GitHub Release 的固定版本页")
         require(DIGEST.fullmatch(item["sha256"]), f"{name} 请填写包的 SHA-256")
-    require(set(item) == fields, f"{name} 字段不完整或含额外字段")
+        has_source = "source" in item or "commit" in item
+        if has_source:
+            require("source" in item and "commit" in item, f"{name} source 与 commit 必须成对填写")
+            require(isinstance(item["source"], str) and SOURCE_REPO.fullmatch(item["source"]),
+                    f"{name} source 请填写公开的 GitHub 仓库地址（https://github.com/owner/repo）")
+            require(isinstance(item["commit"], str) and COMMIT_SHA.fullmatch(item["commit"]),
+                    f"{name} commit 请填写 40 位小写 Git 提交 SHA")
+    actual_fields = set(item)
+    require(fields <= actual_fields <= (fields | optional_fields), f"{name} 字段不完整或含额外字段")
     require(VERSION.fullmatch(item["version"]), f"{name} 需要稳定版号 x.y.z")
     for k in ("name", "summary", "category"):
         require(isinstance(item[k], str) and item[k].strip() and item[k].isprintable(), f"{name} 的 {k} 无效")
@@ -81,9 +93,9 @@ def validate(item, name):
                 f"{name} 权限名有误")
         caps.extend(values)
     require(len(set(caps)) == len(caps), f"{name} 权限重复")
-    if not name.startswith("evui."):
-        forbidden = sorted(set(caps) & COMMUNITY_FORBIDDEN_CAPS)
-        require(not forbidden, f"{name} 社区应用不允许申请高危权限：{', '.join(forbidden)}（请自建第三方软件源或提交开源代码由官方审核构建）")
+    if not name.startswith("evui.") and (set(caps) & AUDIT_REQUIRED_CAPS):
+        require("source" in item and "commit" in item,
+                f"{name} 申请了最高权限（root），上架官方商店需填写公开源码仓库 source 与 40 位 commit 以便审计和复现构建")
 
 
 def catalog(root=ROOT):
@@ -138,6 +150,7 @@ def inspect_bundle(package, item):
     # Read the validated archive in place. Never extract or run submitted files.
     found = False
     is_official = item["app_id"].startswith("evui.")
+    has_source_audit = bool(item.get("source") and item.get("commit"))
     with tarfile.open(package, "r|gz") as archive:
         for entry in archive:
             if not entry.isfile():
@@ -151,19 +164,19 @@ def inspect_bundle(package, item):
                 raw_manifest = json.load(data)
                 require(listing(raw_manifest) == {k: item[k] for k in FIELDS},
                         f"{package.name} 与审核清单不一致")
-                if not is_official:
+                if not is_official and not has_source_audit:
                     require("module" not in raw_manifest,
-                            f"{package.name} 社区应用不允许携带系统覆写模块（module）或自定义车辆对照表")
+                            f"{package.name} 携带系统覆写模块（module）或自定义车辆对照表，上架官方商店需在 manifest.json 填写公开 source 与 commit 以便审计")
                     require("native" not in raw_manifest,
-                            f"{package.name} 社区应用不允许提交预编译原生程序（native），仅接受纯网页或 WASM 沙箱应用")
+                            f"{package.name} 携带原生程序（native），上架官方商店需在 manifest.json 填写公开 source 与 commit 以便审计和复现构建")
                 found = True
                 continue
             tail = b""
             first = True
             while block := data.read(2**20):
-                if first and not is_official:
+                if first and not is_official and not has_source_audit:
                     require(not block.startswith(ELF_MAGIC),
-                            f"{package.name} 社区应用不允许包含预编译 ELF 二进制文件（{entry.name}）")
+                            f"{package.name} 含原生 ELF 二进制文件（{entry.name}），上架官方商店需在 manifest.json 填写公开 source 与 commit 以便审计")
                 first = False
                 chunk = tail + block
                 require(not re.search(rb"/Users/|/home/[a-z]|-----BEGIN [ A-Z0-9]*PRIVATE KEY-----", chunk),

@@ -2,7 +2,7 @@
 
 这里维护 [EvuiOS](https://github.com/lcy0828/evuios) 的应用上架清单、审核和下架记录。商店客户端与系统自带应用的源码在 [EvuiOS 主仓库](https://github.com/lcy0828/evuios/tree/main/packages)，车机投屏客户端源码在 [evui-connect 仓库](https://github.com/lcy0828/evui-connect)。更新一个应用时，可以独立发布商店目录，车主无需重装系统。
 
-> **安全边界**：官方商店仅接受经过沙箱约束的社区应用（纯网页、WASM 插件、自动化规则与主题），`scripts/catalog.py` 会自动拦截申请 `root`、携带系统覆写模块（`module`）或预编译原生 ELF 二进制（`native`）的第三方包；高权限应用须由官方开源仓库从源码构建签名，或由作者自建第三方软件源分发。详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+> **开放与安全原则**：EvuiOS 向社区开放包括 `root`、系统覆写模块（`module`）和原生程序（`native`）在内的全部能力，均可上架官方商店。纯网页 / WASM 沙箱应用开源闭源均可；申请 `root` 或携带 `module` / `native` / ELF 二进制的社区应用，只需在清单中提供公开源码仓库 `source` 与精确 `commit` 供审计和复现构建（闭源高权限应用仍可通过自建第三方软件源分发）。详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 [提交应用](CONTRIBUTING.md) · [下载 EvuiOS](https://dl.evui.cn/) · [报告问题](https://github.com/lcy0828/evuios-store/issues)
 
