@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.font-zhisong",
+  "version": "1.0.0",
+  "name": "霞鹜新致宋 · 雅致国风宋体",
+  "summary": "开源 SIL OFL 1.1 典雅中英文宋体（LXGW Neo ZhiSong），适合暖砂白与樱吹雪等日间优雅座舱",
+  "category": "系统字体",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

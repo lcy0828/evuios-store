@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.font-mono",
+  "version": "1.0.0",
+  "name": "霞鹜文楷等宽 · 极客数字混排",
+  "summary": "开源 SIL OFL 1.1 中英文等宽字体（LXGW WenKai Mono Lite Medium），胎压、续航与功率读数对齐极佳",
+  "category": "系统字体",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

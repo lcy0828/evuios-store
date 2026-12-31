@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-cute-ocean",
+  "version": "1.0.0",
+  "name": "阳光小海绵 · 深海波普",
+  "summary": "碧海珊瑚水母与快乐海绵海星好友，清爽夏日多巴胺痛车",
+  "category": "appearance",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.theme-tactical",
+  "version": "1.0.0",
+  "name": "战术机甲 · 荒野",
+  "summary": "军工暗绿 × 琥珀战术座舱、等高线地形壁纸、数码战术迷彩 UV 车衣与机甲液压锁车音",
+  "category": "外观套装",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

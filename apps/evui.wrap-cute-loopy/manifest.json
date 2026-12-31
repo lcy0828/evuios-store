@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-cute-loopy",
+  "version": "1.0.0",
+  "name": "粉萌海狸宝贝 · 草莓甜心",
+  "summary": "草莓牛奶粉萌小海狸与云朵星星装饰，甜酷温柔系痛车拉花",
+  "category": "appearance",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

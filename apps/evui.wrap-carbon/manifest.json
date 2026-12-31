@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-carbon",
+  "version": "1.0.0",
+  "name": "锻造碳纤维套件 · 科幻曲率收束",
+  "summary": "1024×1024 特斯拉官方 UV 涂装车衣「锻造碳纤维套件」+ 原创锁车音效「科幻曲率收束」",
+  "category": "车身涂装",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

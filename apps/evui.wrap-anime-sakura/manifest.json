@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-anime-sakura",
+  "version": "1.0.0",
+  "name": "樱花和风少女 · 二次元痛车",
+  "summary": "柔粉珠光樱花和风少女痛车，绯红丝带与飘落花瓣质感拉满",
+  "category": "appearance",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

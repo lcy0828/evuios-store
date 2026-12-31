@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-cute-thunder",
+  "version": "1.0.0",
+  "name": "电光闪电萌狐 · 元气黄",
+  "summary": "高饱和阳光黄闪电萌宠与电光青竞速拉花，辨识度拉满",
+  "category": "appearance",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

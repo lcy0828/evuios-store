@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.theme-aurora",
+  "version": "1.0.0",
+  "name": "极光液态 · Vision",
+  "summary": "冷蓝极光流光配色、极地夜空壁纸、冰川极光渐变官方 UV 车衣与清脆水晶和弦锁车音",
+  "category": "外观套装",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

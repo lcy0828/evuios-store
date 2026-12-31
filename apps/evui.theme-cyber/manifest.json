@@ -1,8 +1,8 @@
 {
   "app_id": "evui.theme-cyber",
-  "version": "1.0.3",
-  "name": "赛博赛道 · 主题与涂装套装",
-  "summary": "暗夜霓虹配色、16:10 赛道壁纸、原车 U 盘拉花车衣、双音和弦锁车音与顶部功率能量条预设",
+  "version": "1.1.0",
+  "name": "赛博赛道",
+  "summary": "暗夜霓虹配色、赛博公路壁纸、霓虹电路官方 UV 车衣、赛博双脉冲锁车音与功率能量条",
   "category": "外观套装",
   "permissions": {
     "required": [],

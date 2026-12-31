@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-anime-starlight",
+  "version": "1.0.0",
+  "name": "星空幻想少女 · 二次元痛车",
+  "summary": "深空极光蓝星轨少女痛车，金色星座细纹与梦幻流光星河",
+  "category": "appearance",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

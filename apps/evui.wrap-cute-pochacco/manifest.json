@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-cute-pochacco",
+  "version": "1.0.0",
+  "name": "奶白黑耳小狗 · 滑板萌宠",
+  "summary": "元气滑板冰淇淋黑耳奶白小狗，彩虹涂鸦与爪印治愈痛车",
+  "category": "appearance",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

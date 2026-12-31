@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-cute-puppy",
+  "version": "1.0.0",
+  "name": "玉桂云朵小狗 · 萌宠治愈",
+  "summary": "软萌白绒长耳云朵小狗与粉蓝彩虹星光，珠光云朵系高颜值痛车",
+  "category": "appearance",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

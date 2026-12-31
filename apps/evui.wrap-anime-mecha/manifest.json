@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-anime-mecha",
+  "version": "1.0.0",
+  "name": "机甲少女 EVA · 二次元痛车",
+  "summary": "暗黑碳纤紫绿机甲竞速痛车，初号机风荧光绿装甲与警示斜纹",
+  "category": "appearance",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.theme-sakura",
+  "version": "1.0.0",
+  "name": "樱吹雪 · 轻奢日间",
+  "summary": "柔和奶白樱粉日间护眼座舱、丝缎樱韵壁纸、樱吹雪官方 UV 车衣与日系空灵风铃锁车音",
+  "category": "外观套装",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-martini",
+  "version": "1.0.0",
+  "name": "马丁尼赛道拉花 · 极简钢琴三和弦",
+  "summary": "1024×1024 特斯拉官方 UV 涂装车衣「马丁尼赛道拉花」+ 原创锁车音效「极简钢琴三和弦」",
+  "category": "车身涂装",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

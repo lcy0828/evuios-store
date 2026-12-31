@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-cute-boy",
+  "version": "1.0.0",
+  "name": "蜡笔涂鸦萌娃 · 元气童趣",
+  "summary": "手绘蜡笔风搞怪萌娃与小白狗小恐龙，红黄蓝活力涂鸦痛车",
+  "category": "appearance",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

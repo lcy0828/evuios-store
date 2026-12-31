@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-cute-capybara",
+  "version": "1.0.0",
+  "name": "水豚噜噜温泉 · 佛系萌宠",
+  "summary": "头顶砂糖橘的佛系卡皮巴拉温泉痛车，抹茶奶油配色治愈解压",
+  "category": "appearance",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

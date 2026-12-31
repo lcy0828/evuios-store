@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-cute-lamb",
+  "version": "1.0.0",
+  "name": "云朵双羊宝贝 · 梦幻草地",
+  "summary": "软乎乎云朵双羊蓝围巾与粉蝴蝶结，彩虹雏菊梦幻痛车",
+  "category": "appearance",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

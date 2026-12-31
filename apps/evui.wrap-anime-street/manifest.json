@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-anime-street",
+  "version": "1.0.0",
+  "name": "新东京街头 · 二次元痛车",
+  "summary": "珍珠白潮酷涩谷街头痛车，高饱和珊瑚红与电光青涂鸦笔触",
+  "category": "appearance",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

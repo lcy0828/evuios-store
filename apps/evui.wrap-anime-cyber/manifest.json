@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-anime-cyber",
+  "version": "1.0.0",
+  "name": "赛博双马尾 · 二次元痛车",
+  "summary": "青紫霓虹赛博少女痛车拉花，高精动漫插画 + 电子赛道光纹",
+  "category": "appearance",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.font-wenkai",
+  "version": "1.0.0",
+  "name": "霞鹜文楷 · 温润手写字体",
+  "summary": "开源 SIL OFL 1.1 简体中英文字体（LXGW WenKai Lite Medium），温润书卷感，0 秒用于 EvuiOS 或挂载为原车全局字体",
+  "category": "系统字体",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

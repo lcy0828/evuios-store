@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.theme-ultra",
+  "version": "1.0.0",
+  "name": "澎湃竞速 · Ultra",
+  "summary": "碳纤暗灰 × 闪电黄高对比赛道配色、碳纹壁纸、Ultra 双条纹官方 UV 车衣与超跑声浪锁车音",
+  "category": "外观套装",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

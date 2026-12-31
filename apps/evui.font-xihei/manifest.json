@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.font-xihei",
+  "version": "1.0.0",
+  "name": "霞鹜新晰黑 · 锐利现代无衬线",
+  "summary": "开源 SIL OFL 1.1 高清晰现代无衬线中文字体（LXGW Neo XiHei），专为屏幕阅读优化，强光下极锐利",
+  "category": "系统字体",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}

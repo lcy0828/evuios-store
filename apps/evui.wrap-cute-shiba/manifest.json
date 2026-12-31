@@ -1,0 +1,11 @@
+{
+  "app_id": "evui.wrap-cute-shiba",
+  "version": "1.0.0",
+  "name": "柴犬宇航员 · 星际萌宠",
+  "summary": "元气眨眼柴犬宇航员与爪印星河，梦幻星云紫金渐变痛车",
+  "category": "appearance",
+  "permissions": {
+    "required": [],
+    "optional": []
+  }
+}
