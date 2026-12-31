@@ -1,6 +1,6 @@
 {
   "app_id": "evui.remote",
-  "version": "1.0.2",
+  "version": "1.0.6",
   "name": "远程",
   "summary": "在手机和电脑上看车机屏幕、看哨兵、用命令行",
   "category": "工具",

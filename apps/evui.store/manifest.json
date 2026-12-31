@@ -1,8 +1,8 @@
 {
   "app_id": "evui.store",
-  "version": "1.0.3",
+  "version": "1.0.7",
   "name": "商店",
-  "summary": "找应用、装应用、更新应用",
+  "summary": "找应用、主题套装、原车涂装车衣与锁车音效",
   "category": "工具",
   "permissions": {
     "required": [

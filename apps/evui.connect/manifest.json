@@ -1,6 +1,6 @@
 {
   "app_id": "evui.connect",
-  "version": "0.11.2",
+  "version": "0.11.3",
   "name": "EVUI 投屏",
   "summary": "车机原生支持无线 CarPlay、无线 Android Auto、EVUI 与 CarLife / CarWith，支持车机混音、车顶 GPS 与智驾告警避让",
   "category": "投屏",

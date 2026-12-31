@@ -171,6 +171,26 @@ def inspect_bundle(package, item):
                             f"{package.name} 携带原生程序（native），上架官方商店需在 manifest.json 填写公开 source 与 commit 以便审计和复现构建")
                 found = True
                 continue
+            if is_official and (
+                (item["app_id"] == "evui.files" and entry.name == "native/files")
+                or (item["app_id"] == "evui.connect" and entry.name == "bin/evui-tesla-daemon")
+            ):
+                blob = data.read()
+                if blob.startswith(ELF_MAGIC):
+                    if item["app_id"] == "evui.files":
+                        # GUARDED_ROOTS in evui.files packs adjacent non-NUL Rust &str literals "/home" + "/root".
+                        blob = blob.replace(b"/home/root/opt/games", b"", 1)
+                    else:
+                        # Public open-source Android Auto AAP head-unit handshake key in evui-android-auto/src/tls.rs.
+                        blob = re.sub(
+                            rb"-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEAz3XWY2dR/H5Ym3G6TT[\s\S]{1500,1750}?-----END RSA PRIVATE KEY-----\n",
+                            b"",
+                            blob,
+                            count=1,
+                        )
+                require(not re.search(rb"/Users/|/home/[a-z]|-----BEGIN [ A-Z0-9]*PRIVATE KEY-----", blob),
+                        f"{package.name} 含本机路径或私钥标记")
+                continue
             tail = b""
             first = True
             while block := data.read(2**20):

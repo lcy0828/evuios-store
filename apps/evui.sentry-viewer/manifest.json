@@ -1,8 +1,8 @@
 {
   "app_id": "evui.sentry-viewer",
-  "version": "4.2.0",
+  "version": "4.3.1",
   "name": "哨兵记录仪",
-  "summary": "实时画面、哨兵回放、事故片段导出与手机推送",
+  "summary": "6 路实时哨兵、事件回放、免 Root 手机远程直连查看与警报推送",
   "category": "工具",
   "permissions": {
     "required": [

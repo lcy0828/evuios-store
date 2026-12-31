@@ -1,6 +1,6 @@
 {
   "app_id": "evui.trips",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "行程记录",
   "summary": "自动记录每次行驶和停车掉电，数据只存在车上",
   "category": "工具",
